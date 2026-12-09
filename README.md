@@ -1,25 +1,29 @@
-# 64-Maze Blitz
+# 64-Maze Blitz — batched shortest-path solver
 
-Exact four-neighbour shortest distances for the [64-Maze Blitz challenge](https://make.fun/bounty/u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142). Pure Python 3.13, standard library only.
+A Python 3.13 standard-library program that answers a batch of mazes
+with the fewest steps from `S` to `E`, or `-1` when `E` cannot be
+reached. One breadth-first search per maze, on a flat grid.
 
-## Run
-```sh
-python3.13 main.py < examples/sample.in
+## How it runs
+
+The grader hands the program one test file at a time:
+
+- it reads the batch from `/input/<id>.in`
+- it writes one answer per maze to `/output/<id>.out`
+
+With no input file present it falls back to standard input and output,
+so the public sample works as a pipe:
+
+```
+python3 main.py < examples/sample.in
 ```
 
-Expected output: `8`, then `-1`, each on its own line.
+## How to check it locally
 
-In the judge, run `python3.13 main.py` with the case available at `/input/<id>.in`. The program writes `/output/<id>.out`; the standard input fallback is for local runs only.
-
-## Method
-
-A Manhattan-distance shortcut is used only when a monotone path is proven within the endpoint rectangle. Otherwise bidirectional BFS expands one complete frontier at a time. The rectangular grid is padded to an odd stride with walls so horizontal shifts cannot wrap; a layer occupies one checkerboard colour, cutting the size of the working integers in half. On grids dominated by straight corridors, an alternative exact Dijkstra search contracts straight degree-two cells into weighted edges. The first previously unvisited meeting of BFS layers gives the minimum distance; a disconnected pair produces `-1`.
-
-## Verify
-```sh
-python3.13 main.py < examples/sample.in | diff - examples/sample.out
+```
+python3 check_local.py <path-to-the-competition-kit>
 ```
 
-Run `python3.13 test_solver.py` for 10,740 independently checked mazes and entrypoint tests. With the organizer's unpacked kit, add `--public-examples /path/to/kit/examples` for all 57 public answers. The organizer's [public kit](https://make.fun/c/u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142/kit) includes two additional batches. The competition's hidden inputs and leaderboard timing are not used in local validation.
-
-In a local alternating, same-process CPython 3.13.5 benchmark (31 repeats), the 40-maze practice batch used about 3.65 ms median CPU vs 5.90 ms for our prior full-width implementation. The timing is not a leaderboard result.
+That runs the program over the kit's three public examples
+(`ex1-brief`, `ex2-edges`, `p1-practice`) through the same file
+contract and compares each answer with the reference output.
